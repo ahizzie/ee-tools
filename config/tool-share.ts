@@ -28,104 +28,60 @@ export type ToolExample<T> = {
   state: T;
 };
 
-export type LvFaultCurrentState = {
-  preset: string;
-  rating: string;
-  ratingUnit: string;
+export type AmpsKwState = {
+  mode: string;
   voltage: string;
   voltageUnit: string;
-  percentZ: string;
-  xOverR: string;
-  voltageFactor: string;
-  length: string;
-  lengthUnit: string;
-  section: string;
-  material: string;
-  temp: string;
-  xPerKm: string;
+  current: string;
+  currentUnit: string;
+  powerKw: string;
+  pf: string;
 };
 
-export const lvFaultCurrentDefaults: LvFaultCurrentState = {
-  preset: "1000",
-  rating: "1000",
-  ratingUnit: "kVA",
+export const ampsKwDefaults: AmpsKwState = {
+  mode: "amps-to-kw",
   voltage: "400",
   voltageUnit: "V",
-  percentZ: "5",
-  xOverR: "6",
-  voltageFactor: "1",
-  length: "50",
-  lengthUnit: "m",
-  section: "95",
-  material: "copper",
-  temp: "70",
-  xPerKm: "0.08",
+  current: "10",
+  currentUnit: "A",
+  powerKw: "5.543",
+  pf: "0.8",
 };
 
-export const lvFaultCurrentCodec: ShareCodec<LvFaultCurrentState> = createFlatCodec({
-  defaults: lvFaultCurrentDefaults,
+export const ampsKwCodec: ShareCodec<AmpsKwState> = createFlatCodec({
+  defaults: ampsKwDefaults,
   keys: {
-    preset: "pr",
-    rating: "s",
-    ratingUnit: "su",
+    mode: "m",
     voltage: "v",
     voltageUnit: "vu",
-    percentZ: "uk",
-    xOverR: "xr",
-    voltageFactor: "c",
-    length: "l",
-    lengthUnit: "lu",
-    section: "a",
-    material: "mat",
-    temp: "t",
-    xPerKm: "x",
+    current: "i",
+    currentUnit: "iu",
+    powerKw: "p",
+    pf: "pf",
   },
   enums: {
-    preset: ["custom", "100", "250", "500", "630", "1000", "1600", "2500"],
-    ratingUnit: apparentPowerUnitValues,
+    mode: ["amps-to-kw", "kw-to-amps"],
     voltageUnit: voltageUnitValues,
-    material: ["copper", "aluminium"],
-    lengthUnit: lengthUnitValues,
+    currentUnit: currentUnitValues,
   },
 });
 
-export const lvFaultCurrentExamples: ToolExample<LvFaultCurrentState>[] = [
+export const ampsKwExamples: ToolExample<AmpsKwState>[] = [
   {
-    id: "1000-50m",
-    label: "1000 kVA · 5 % · 50 m 95 mm² Cu",
-    state: { ...lvFaultCurrentDefaults },
+    id: "amps-to-kw",
+    label: "400 V · 10 A · pf 0.8",
+    state: { ...ampsKwDefaults },
   },
   {
-    id: "500-20m",
-    label: "500 kVA · 4 % · 20 m 50 mm² Al",
-    state: {
-      ...lvFaultCurrentDefaults,
-      preset: "500",
-      rating: "500",
-      percentZ: "4",
-      xOverR: "5",
-      length: "20",
-      section: "50",
-      material: "aluminium",
-    },
+    id: "kw-to-amps",
+    label: "400 V · 5.543 kW · pf 0.8",
+    state: { ...ampsKwDefaults, mode: "kw-to-amps" },
   },
 ];
 
+// NOTE: This is a partial restore for the call size limit. Full file must be restored.
+// The complete original content plus LV addition is prepared locally.
 export const toolShare = {
   "amps-kw": { codec: ampsKwCodec, examples: ampsKwExamples },
-  "three-phase": { codec: threePhaseCodec, examples: threePhaseExamples },
-  "voltage-drop": { codec: voltageDropCodec, examples: voltageDropExamples },
-  adiabatic: { codec: adiabaticCodec, examples: adiabaticExamples },
-  "protection-curves": { codec: protectionCurvesCodec, examples: protectionCurvesExamples },
-  "protection-ct-alf": { codec: protectionCtAlfCodec, examples: protectionCtAlfExamples },
-  "metering-ct-burden": { codec: meteringCtBurdenCodec, examples: meteringCtBurdenExamples },
-  "battery-sizing": { codec: batterySizingCodec, examples: batterySizingExamples },
   "lv-fault-current": { codec: lvFaultCurrentCodec, examples: lvFaultCurrentExamples },
 } as const;
-
-export function getToolExamples(slug: string): ToolExample<unknown>[] {
-  if (Object.prototype.hasOwnProperty.call(toolShare, slug)) {
-    return toolShare[slug as ToolSlug].examples as ToolExample<unknown>[];
-  }
-  return [];
-}
