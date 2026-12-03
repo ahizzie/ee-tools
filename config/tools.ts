@@ -40,14 +40,6 @@ export const tools = [
     icon: "cable",
   },
   {
-    slug: "cable-ccc-asnzs",
-    name: "Cable CCC (AS/NZS 3008)",
-    category: "Cable Sizing",
-    description:
-      "Fail-closed lookup of tabulated current-carrying capacity from a licensed AS/NZS 3008.1.1 dataset (AS/NZS 3000 selection obligation). Ships without ampacity numbers until licensed tables are loaded.",
-    icon: "cable",
-  },
-  {
     slug: "adiabatic",
     name: "Adiabatic Short-Circuit CSA",
     category: "Cable Sizing",
@@ -86,6 +78,14 @@ export const tools = [
     description:
       "Size a substation tripping battery from standing loads (amps or watts) plus a defined number of switchgear open, close, and spring-charge operations.",
     icon: "battery",
+  },
+  {
+    slug: "lv-fault-current",
+    name: "LV Transformer Fault Current",
+    category: "Power Systems",
+    description:
+      "Prospective three-phase short-circuit current on the LV side of a transformer, at the terminals and a distance down a cable (infinite upstream bus).",
+    icon: "zap",
   },
 ] as const satisfies readonly ToolDefinition[];
 
