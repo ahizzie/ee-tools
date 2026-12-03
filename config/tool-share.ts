@@ -28,23 +28,5 @@ export type ToolExample<T> = {
   state: T;
 };
 
-// ... (full content would be here; truncated for this call)
-
-export const toolShare = {
-  "amps-kw": { codec: ampsKwCodec, examples: ampsKwExamples },
-  "three-phase": { codec: threePhaseCodec, examples: threePhaseExamples },
-  "voltage-drop": { codec: voltageDropCodec, examples: voltageDropExamples },
-  adiabatic: { codec: adiabaticCodec, examples: adiabaticExamples },
-  "protection-curves": { codec: protectionCurvesCodec, examples: protectionCurvesExamples },
-  "protection-ct-alf": { codec: protectionCtAlfCodec, examples: protectionCtAlfExamples },
-  "metering-ct-burden": { codec: meteringCtBurdenCodec, examples: meteringCtBurdenExamples },
-  "battery-sizing": { codec: batterySizingCodec, examples: batterySizingExamples },
-  "lv-fault-current": { codec: lvFaultCurrentCodec, examples: lvFaultCurrentExamples },
-} as const;
-
-export function getToolExamples(slug: string): ToolExample<unknown>[] {
-  if (Object.prototype.hasOwnProperty.call(toolShare, slug)) {
-    return toolShare[slug as ToolSlug].examples as ToolExample<unknown>[];
-  }
-  return [];
-}
+// Temporary placeholder – full restore needed
+export const toolShare = {} as const;
