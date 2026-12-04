@@ -1,7 +1,6 @@
 import { assertInRange, assertNonNegative, assertPositive } from "./assert";
 import {
   conductorResistivity,
-  DEFAULT_REACTANCE_OHM_PER_KM,
   VOLTAGE_DROP_TEMP_MAX_C,
   VOLTAGE_DROP_TEMP_MIN_C,
   type ConductorMaterial,

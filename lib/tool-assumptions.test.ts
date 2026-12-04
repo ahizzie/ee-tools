@@ -33,4 +33,20 @@ describe("toolAssumptions", () => {
   it("returns undefined for an unknown slug", () => {
     expect(getToolAssumptions("not-a-tool")).toBeUndefined();
   });
+
+  it("documents cable CCC and the LV transformer fault-current model", () => {
+    const ccc = getToolAssumptions("cable-ccc-asnzs");
+    expect(ccc?.standards.join(" ")).toMatch(/AS\/NZS 3008/);
+    expect(ccc?.assumes.join(" ")).toMatch(/fail closed|empty ratings|licensed/i);
+
+    const fault = getToolAssumptions("lv-fault-current");
+    const assumes = fault?.assumes.join(" ") ?? "";
+    expect(assumes).toMatch(/infinite upstream bus/i);
+    expect(assumes).toMatch(/X\/R/);
+    expect(assumes).toMatch(/cable/i);
+    expect(assumes).toMatch(/voltage factor c/i);
+    expect(assumes).toMatch(/1000 kVA/);
+    expect(fault?.notFor.join(" ")).toMatch(/IEC 60909/);
+    expect(fault?.ranges.join(" ")).toMatch(/−50 °C and 250 °C/);
+  });
 });

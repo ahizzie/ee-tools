@@ -10,6 +10,10 @@ import {
   cableCccCodec,
   cableCccExamples,
   getToolExamples,
+  lvFaultCurrentCodec,
+  lvFaultCurrentDefaults,
+  lvFaultCurrentExamples,
+  lvFaultCurrentPresets,
   meteringCtBurdenCodec,
   meteringCtBurdenExamples,
   protectionCtAlfCodec,
@@ -24,6 +28,7 @@ import {
 } from "@/config/tool-share";
 import { adiabaticKFactor, adiabaticMinSection } from "@/lib/calc/adiabatic";
 import { lookupCableCcc, shippedCableCccDataset } from "@/lib/calc/asnzs-cable-ccc";
+import { lvFaultCurrent } from "@/lib/calc/lv-fault-current";
 import { threePhaseAmpsKw } from "@/lib/calc/amps-kw";
 import { batterySizing } from "@/lib/calc/battery-sizing";
 import { meteringCtBurden } from "@/lib/calc/metering-ct-burden";
@@ -82,6 +87,11 @@ describe("toolShare registry", () => {
     }
     for (const example of batterySizingExamples) {
       expect(batterySizingCodec.decode(batterySizingCodec.encode(example.state))).toEqual(
+        example.state,
+      );
+    }
+    for (const example of lvFaultCurrentExamples) {
+      expect(lvFaultCurrentCodec.decode(lvFaultCurrentCodec.encode(example.state))).toEqual(
         example.state,
       );
     }
@@ -204,6 +214,75 @@ describe("worked examples match textbook / Vitest cases", () => {
     expect(meteringCtBurdenExamples[1]!.state.burden).toBe("0.5");
   });
 
+  it("lv-fault-current default is the 1000 kVA 400 V preset", () => {
+    expect(lvFaultCurrentDefaults.preset).toBe("1000");
+    expect(lvFaultCurrentDefaults.rating).toBe("1000");
+    expect(lvFaultCurrentDefaults.ratingUnit).toBe("kVA");
+    expect(lvFaultCurrentDefaults.voltage).toBe("400");
+    expect(lvFaultCurrentDefaults.voltageUnit).toBe("V");
+    expect(lvFaultCurrentDefaults.percentZ).toBe("5");
+    expect(lvFaultCurrentDefaults.xOverR).toBe("6");
+    expect(lvFaultCurrentPresets["1000"]).toEqual({
+      rating: "1000",
+      percentZ: "5",
+      xOverR: "6",
+      voltage: "400",
+    });
+    expect(lvFaultCurrentExamples[0]?.state).toEqual(lvFaultCurrentDefaults);
+    expect(lvFaultCurrentExamples[1]?.state).toMatchObject({
+      preset: "500",
+      rating: "500",
+      percentZ: "4.5",
+      xOverR: "5",
+      voltage: "400",
+      length: "20",
+      section: "50",
+      material: "aluminium",
+    });
+  });
+
+  it("lv-fault-current example matches series transformer and cable impedance", () => {
+    const example = lvFaultCurrentExamples[0]!;
+    const ratingKva = Number(example.state.rating);
+    const voltageV = Number(example.state.voltage);
+    const percentZ = Number(example.state.percentZ);
+    const xOverR = Number(example.state.xOverR);
+    const voltageFactor = Number(example.state.voltageFactor);
+    const lengthM = Number(example.state.length);
+    const sectionMm2 = Number(example.state.section);
+    const temperatureC = Number(example.state.temp);
+    const reactanceOhmPerKm = Number(example.state.xPerKm);
+    const result = lvFaultCurrent({
+      ratingKva,
+      voltageV,
+      percentZ,
+      xOverR,
+      voltageFactor,
+      lengthM,
+      sectionMm2,
+      material: "copper",
+      temperatureC,
+      reactanceOhmPerKm,
+    });
+    const sVa = ratingKva * 1000;
+    const zTx = (percentZ / 100) * (voltageV * voltageV) / sVa;
+    const fullLoad = sVa / (Math.sqrt(3) * voltageV);
+    expect(result.fullLoadCurrentA).toBeCloseTo(fullLoad, 8);
+    expect(result.faultCurrentAtTerminalsA).toBeCloseTo(fullLoad / (percentZ / 100), 8);
+    const rho = 0.017241 * (1 + 0.00393 * (temperatureC - 20));
+    const rCable = (rho * lengthM) / sectionMm2;
+    const xCable = (reactanceOhmPerKm * lengthM) / 1000;
+    const rTx = zTx / Math.sqrt(1 + xOverR * xOverR);
+    const xTx = rTx * xOverR;
+    const zTot = Math.hypot(rTx + rCable, xTx + xCable);
+    expect(result.cableROhm).toBeCloseTo(rCable, 8);
+    expect(result.faultCurrentAtCableA).toBeCloseTo(
+      (voltageFactor * voltageV) / (Math.sqrt(3) * zTot),
+      8,
+    );
+    expect(result.faultCurrentAtCableA).toBeLessThan(result.faultCurrentAtTerminalsA);
+  });
+
   it("battery textbook example is 70.125 Ah → 80 Ah C10", () => {
     const example = batterySizingExamples[0]!;
     const load = example.state.loads[0]!;
@@ -244,6 +323,16 @@ describe("share decode ignores junk on a real tool codec", () => {
     expect(state.mode).toBe("amps-to-kw");
     expect(state.voltage).toBe("415");
     expect(state.current).toBe("10");
+  });
+
+  it("lv-fault-current falls back when the preset or material is unknown", () => {
+    const params = new URLSearchParams("pr=nope&mat=steel&s=630&uk=6&c=1.05");
+    const state = lvFaultCurrentCodec.decode(params);
+    expect(state.preset).toBe(lvFaultCurrentDefaults.preset);
+    expect(state.material).toBe("copper");
+    expect(state.rating).toBe("630");
+    expect(state.percentZ).toBe("6");
+    expect(state.voltageFactor).toBe("1.05");
   });
 });
 
