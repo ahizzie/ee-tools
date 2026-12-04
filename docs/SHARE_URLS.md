@@ -65,6 +65,14 @@ Devices (`d`, max 6): `id` `n` (name) `k` (`relay` \| `fuse`) `c` (IEC curve) `f
 
 `s` `su` (load VA) `v` `vu` `vpu` `ctp` `ctpu` `cts` `l` `lu` `a` `rr` `rru` `rx` `rxu` `b` (rated VA)
 
+### `lv-fault-current`
+
+`pr` (`custom` or a kVA preset `100` `250` `500` `630` `1000` `1600` `2500`) · `s` `su` (rating, `VA` \| `kVA` \| `MVA`) · `v` `vu` (LV line voltage) · `uk` (%) · `xr` (X/R) · `c` (voltage factor) · `l` `lu` · `a` (mm²) · `mat` (`copper` \| `aluminium`) · `t` (°C) · `x` (Ω/km)
+
+Default is the 1000 kVA preset: 400 V, uk = 5 %, X/R = 6, c = 1, 50 m of 95 mm² copper.
+
+`/tools/lv-fault-current?pr=1000&s=1000&su=kVA&v=400&vu=V&uk=5&xr=6&c=1&l=50&lu=m&a=95&mat=copper&t=70&x=0.08`
+
 ### `battery-sizing`
 
 Scalars: `v` `vu` `t` `tu` (autonomy) `age` `kth` `mar`.

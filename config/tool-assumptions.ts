@@ -232,6 +232,36 @@ export const toolAssumptions = {
       "Standing current and power ≥ 0. Trip / close / motor currents and durations ≥ 0. Quantity ≥ 1 (integer).",
     ],
   },
+  "lv-fault-current": {
+    assumes: [
+      "Infinite upstream bus: source impedance is the transformer plus one LV cable in series. HV network impedance, motor contribution, and parallel feeders are omitted.",
+      "Transformer impedance from the nameplate short-circuit voltage: Z_tx = (uk / 100) · U_n² / S_r. It is split with the X/R ratio as R_tx = Z_tx / √(1 + (X/R)²) and X_tx = R_tx · (X/R).",
+      "Cable resistance uses the same temperature-adjusted resistivity as the voltage-drop tool, R = ρ_θ · L / A with ρ_θ = ρ₂₀ (1 + α (θ − 20 °C)). Cable reactance is x (Ω/km) · L / 1000 for one conductor.",
+      "Symmetrical three-phase fault current uses voltage factor c: I″k = c · U_n / (√3 · |Z|). At the LV terminals |Z| is Z_tx; at the cable end |Z| is the magnitude of (R_tx + R_cable) + j(X_tx + X_cable).",
+      "Presets fill typical uk and X/R for 100–2500 kVA distribution transformers on a 400 V LV winding. The default is the 1000 kVA preset: uk = 5 %, X/R = 6, labelled as a typical 11 kV / 400 V unit.",
+    ],
+    notFor: [
+      "A full IEC 60909 calculation. There is no transformer correction factor K_T, no peak factor κ, no DC component, and no c_max / c_min table.",
+      "Phase-to-earth or phase-to-phase faults, parallel cables, generator or motor infeed, upstream HV impedance, or arc-flash incident energy.",
+      "Current-carrying capacity, voltage-drop compliance, or adiabatic conductor CSA. Those are separate tools.",
+      "Treating the 11 kV figure on the 1000 kVA preset as an input. Only the LV line voltage enters the formula.",
+    ],
+    standards: [
+      "Nameplate short-circuit impedance uk (IEC 60076) converted by Z = (uk/100) · U² / S and referred to the LV winding.",
+      "Voltage factor c is the IEC 60909 idea of scaling nominal voltage. The rest of IEC 60909-0 is not applied. The default c is 1.",
+      "Copper and aluminium resistivity use the same IEC 60228-type 20 °C coefficients as the voltage-drop calculator (ρ₂₀ and α).",
+    ],
+    conventions: [
+      "LV voltage is line-to-line. Rating is transformer apparent power. Default state is preset 1000: 1000 kVA, 400 V, uk 5 %, X/R 6, c = 1, 50 m of 95 mm² copper at 70 °C, x = 0.08 Ω/km.",
+      "Applying a preset writes rating, uk, X/R, and 400 V, and resets the rating unit to kVA and the voltage unit to V. Editing rating, voltage, uk, or X/R marks the preset custom.",
+      "Results are RMS symmetrical current. Fault current is shown in kA and impedance in mΩ. A length of 0 m reports the terminal fault at the cable end as well.",
+      "Share URLs use pr (preset), s/su (rating), v/vu (LV voltage), uk, xr, c, l/lu, a (mm²), mat, t (°C), and x (Ω/km). Unknown preset or material values fall back to the default.",
+    ],
+    ranges: [
+      "Transformer rating, LV voltage, impedance uk, voltage factor c, and conductor cross-section must be greater than zero.",
+      "Cable length, transformer X/R, and cable reactance must be ≥ 0. Conductor temperature must be between −50 °C and 250 °C.",
+    ],
+  },
 } as const satisfies Record<ToolSlug, ToolAssumptions>;
 
 export type ToolAssumptionsSlug = keyof typeof toolAssumptions;

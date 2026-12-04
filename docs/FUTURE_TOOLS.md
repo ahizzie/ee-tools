@@ -46,3 +46,4 @@ Tracked here so the backlog matches the product:
 - Protection CT ALF — `protection-ct-alf`
 - Metering CT burden — `metering-ct-burden`
 - DC / substation tripping-battery sizing — `battery-sizing`
+- LV transformer fault current (infinite bus, %Z, X/R, series cable) — `lv-fault-current`

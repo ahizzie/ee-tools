@@ -16,7 +16,7 @@ import {
   lvFaultCurrentCodec,
   lvFaultCurrentDefaults,
   lvFaultCurrentExamples,
-  type LvFaultCurrentState,
+  lvFaultCurrentPresets,
 } from "@/config/tool-share";
 import {
   lvFaultCurrent,
@@ -34,15 +34,23 @@ import {
   voltageUnits,
 } from "@/lib/units";
 
-const PRESETS: Record<string, Partial<LvFaultCurrentState>> = {
-  "100": { rating: "100", percentZ: "4", xOverR: "4", voltage: "400" },
-  "250": { rating: "250", percentZ: "4", xOverR: "4.5", voltage: "400" },
-  "500": { rating: "500", percentZ: "4.5", xOverR: "5", voltage: "400" },
-  "630": { rating: "630", percentZ: "5", xOverR: "5", voltage: "400" },
-  "1000": { rating: "1000", percentZ: "5", xOverR: "6", voltage: "400" },
-  "1600": { rating: "1600", percentZ: "6", xOverR: "7", voltage: "400" },
-  "2500": { rating: "2500", percentZ: "6", xOverR: "8", voltage: "400" },
+const PRESET_IDS = Object.keys(lvFaultCurrentPresets) as (keyof typeof lvFaultCurrentPresets)[];
+
+function presetOptionLabel(id: keyof typeof lvFaultCurrentPresets): string {
+  const preset = lvFaultCurrentPresets[id];
+  const typical = id === "1000" ? " (11/0.4 kV typical)" : "";
+  return `${preset.rating} kVA · ${preset.percentZ} %${typical}`;
+}
+
+const presetItems: Record<string, string> = {
+  custom: "Custom",
+  ...Object.fromEntries(PRESET_IDS.map((id) => [id, presetOptionLabel(id)])),
 };
+
+const materialItems = {
+  copper: "Copper",
+  aluminium: "Aluminium",
+} as const;
 
 export function LvFaultCurrentCalculator() {
   const [state, setState] = useShareableState(
@@ -58,11 +66,11 @@ export function LvFaultCurrentCalculator() {
 
   const applyPreset = useCallback(
     (preset: string) => {
-      const values = PRESETS[preset];
-      if (!values) {
+      if (!(preset in lvFaultCurrentPresets)) {
         setField("preset", "custom");
         return;
       }
+      const values = lvFaultCurrentPresets[preset as keyof typeof lvFaultCurrentPresets];
       setState((current) => ({
         ...current,
         preset,
@@ -179,6 +187,7 @@ export function LvFaultCurrentCalculator() {
           <Label>Transformer preset</Label>
           <Select
             value={state.preset}
+            items={presetItems}
             onValueChange={(value) => value && applyPreset(String(value))}
           >
             <SelectTrigger className="w-full">
@@ -186,13 +195,11 @@ export function LvFaultCurrentCalculator() {
             </SelectTrigger>
             <SelectContent>
               <SelectItem value="custom">Custom</SelectItem>
-              <SelectItem value="100">100 kVA · 4 %</SelectItem>
-              <SelectItem value="250">250 kVA · 4 %</SelectItem>
-              <SelectItem value="500">500 kVA · 4.5 %</SelectItem>
-              <SelectItem value="630">630 kVA · 5 %</SelectItem>
-              <SelectItem value="1000">1000 kVA · 5 % (11/0.4 kV typical)</SelectItem>
-              <SelectItem value="1600">1600 kVA · 6 %</SelectItem>
-              <SelectItem value="2500">2500 kVA · 6 %</SelectItem>
+              {PRESET_IDS.map((id) => (
+                <SelectItem key={id} value={id}>
+                  {presetOptionLabel(id)}
+                </SelectItem>
+              ))}
             </SelectContent>
           </Select>
         </div>
@@ -213,7 +220,10 @@ export function LvFaultCurrentCalculator() {
           id="lfc-v"
           label="LV line voltage"
           value={state.voltage}
-          onChange={(value) => setField("voltage", value)}
+          onChange={(value) => {
+            setField("voltage", value);
+            setField("preset", "custom");
+          }}
           unit={state.voltageUnit}
           units={voltageUnits}
           onUnitChange={(unit) => setField("voltageUnit", unit)}
@@ -232,7 +242,10 @@ export function LvFaultCurrentCalculator() {
           id="lfc-xr"
           label="Transformer X/R"
           value={state.xOverR}
-          onChange={(value) => setField("xOverR", value)}
+          onChange={(value) => {
+            setField("xOverR", value);
+            setField("preset", "custom");
+          }}
         />
         <NumericInput
           id="lfc-c"
@@ -253,14 +266,15 @@ export function LvFaultCurrentCalculator() {
           <Label>Conductor material</Label>
           <Select
             value={state.material}
+            items={materialItems}
             onValueChange={(value) => value && setField("material", String(value))}
           >
             <SelectTrigger className="w-full">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="copper">Copper</SelectItem>
-              <SelectItem value="aluminium">Aluminium</SelectItem>
+              <SelectItem value="copper">{materialItems.copper}</SelectItem>
+              <SelectItem value="aluminium">{materialItems.aluminium}</SelectItem>
             </SelectContent>
           </Select>
         </div>
